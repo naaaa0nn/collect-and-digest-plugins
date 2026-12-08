@@ -5,7 +5,7 @@ description: 収集物（議事録・Slack・セッション索引など日付di
 
 # digest
 
-溜まった収集物から、期間を区切って `period-digest` 型の資料を1本作る。議事録は「いつ何を話したか」の順に並んでいるが、読み手が要るのは「いま何が未決か」「何が決まったか」で並んだものである。**時間順から状態順への並べ替えが、この仕事の本体である。** 資料の形は、この入口のテンプレート [`assets/templates/period-digest.md`](assets/templates/period-digest.md) と見本 [`assets/examples/period-digest.example.md`](assets/examples/period-digest.example.md) が持つ。テンプレートは論点を思い出すための案内で、見本は判断の違いを見せるものであり、どちらも写す対象ではない。資料はこの入口が、テンプレートの区画と目印に従って書く。段落は最初の文で要点を言い、根拠と出典は対応する主張の後に置く。
+溜まった収集物から、期間を区切って `period-digest` 型の資料を1本作る。議事録は「いつ何を話したか」の順に並んでいるが、読み手が要るのは「いま何が未決か」「何が決まったか」で並んだものである。**時間順から状態順への並べ替えが、この仕事の本体である。** 資料の形は、この入口のテンプレート [`assets/templates/period-digest.md`](assets/templates/period-digest.md) と見本 [`assets/examples/period-digest.example.md`](assets/examples/period-digest.example.md) が持つ。テンプレートは論点を思い出すための案内で、見本は判断の違いを見せるものであり、どちらも写す対象ではない。資料はこの入口が、テンプレートの区画と目印に従って書く。
 
 ## 入力
 
@@ -25,7 +25,7 @@ description: 収集物（議事録・Slack・セッション索引など日付di
 
 1. **設定を読み、依頼を照合する。** `python3 scripts/config.py read --repo <repository配下のpath>` で `<git root>/.harness-plugins/digest.config.yml` を読む。設定が無いか形が違えば（`type` が `period-digest` 以外も含む）、終了code `2` と診断が返るので止まる。`values.digests` と `values.sources` を依頼と照合し、対象の `digest_name` と `reference_time` を確定する。以降の `material.py` / `doc-meta.py` の `--config` には `read` が返した `config` の絶対pathを渡す。
 2. **素材を選ぶ。** `python3 scripts/material.py list --config <設定file> --digest <digest_name> [--ref <YYYY-MM-DD>]` を実行する（明示期間は `--from` / `--to` の両方）。出力は `from` / `to` / `label` / `count` / `items` / `skipped` / `type` / `output` / `prompt` を持つ標準出力のJSON、終了codeは `0` = 選んだ、`2` = 設定不備・型違反・期間不正（診断は標準出力のJSON `error`）。`2` なら止まる。`count` が0なら手順3以降へ進まず報告する。
-3. **静的情報の骨格を作る。** `python3 scripts/doc-meta.py skeleton --config <設定file> --digest <digest_name> --from <from> --to <to> [--label <label>] [--materials <items JSON>]` を実行する。出力は参加者だけが空の骨格JSONで、素材は日付、収集元、題名、元のURLだけを持ち、手元のpathを持たない。資料は共有されるからである。終了codeは `0` = 作った、`2` = 不備。参加者を埋め、資料の末尾へ人が読む表と同じ内容のJSON（Markdownは `<!-- doc-meta:begin ... doc-meta:end -->` のHTML comment）として載せるよう素材に含める。
+3. **静的情報の骨格を作る。** `python3 scripts/doc-meta.py skeleton --config <設定file> --digest <digest_name> --from <from> --to <to> [--label <label>] [--materials <items JSON>]` を実行する。出力は参加者だけが空の骨格JSONで、素材は日付、収集元、題名、元のURLだけを持ち、手元のpathを持たない。資料は共有されるからである。終了codeは `0` = 作った、`2` = 不備。参加者を埋め、人が読む表と同じ内容のJSON（Markdownは `<!-- doc-meta:begin ... doc-meta:end -->` のHTML comment）として資料の末尾に載せる。
 4. **資料を書く。** 素材は、選択した各素材のfile、静的情報の骨格、空でなければ追加prompt。この入口の `assets/templates/period-digest.md` の区画と目印に従い、`assets/examples/period-digest.example.md` で判断の違いを確かめ、入力の `references` があればそれにも従って書く。保存先は、`output.dir` をrepository root基準で解決したdirectoryの絶対pathと、digest名と期間から決めた `.md` file名。同じpathの既存資料は、利用者が更新を明示した場合だけ書き直す。素材から区画を埋められず資料が成り立たないときは、書かずに足りないものを報告して止まる。
 5. **報告する。** 期間と `label`、素材の件数と拾わなかった件数、書いたfileの絶対path、付いたラベル（後で `doc-meta.py group` で束ねる手がかり）。
 
