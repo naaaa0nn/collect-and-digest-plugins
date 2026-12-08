@@ -30,7 +30,7 @@ JST = timezone(timedelta(hours=9))
 
 # digest から作れるのは「収集物を状態順に並べ直す」period-digest だけ。
 # 制限しないと、収集物からハウツーやコンセプトまで作れる汎用ディスパッチャに戻る。
-# 他の型が要るなら write-doc を直接呼ぶ。
+# 他の型はこの入口の範囲の外である。
 ALLOWED_TYPES = ("period-digest",)
 
 
@@ -275,7 +275,7 @@ def validate(pl):
              .format(name, " / ".join(ALLOWED_TYPES)))
     if t not in ALLOWED_TYPES:
         fail("digest '{}' の type が使えない: {}。digest から使えるのは {} のみ。"
-             "他の型が要るなら write-doc を直接呼ぶこと。"
+             "他の型はこの入口の範囲の外である。"
              .format(name, t, " / ".join(ALLOWED_TYPES)))
     pr = pl.get("period", "weekly")
     if pr not in ("day", "daily", "week", "weekly", "month", "monthly"):

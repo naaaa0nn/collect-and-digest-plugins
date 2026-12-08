@@ -44,15 +44,13 @@ collectorは要約しない。`digest`は収集元を変更しない。この分
 
 ## インストール
 
-インストールするのは`collect-and-digest@collect-and-digest`です。資料を書く工程を任せるため、`write-doc@write-doc`も必要です。下のコマンドには、それらも含めています。
+インストールするのは`collect-and-digest@collect-and-digest`だけです。ほかのpluginは要りません。
 
 ### Codex
 
 利用するCodexと同じ設定環境で実行してください。
 
 ```bash
-codex plugin marketplace add nakamori-naoya/write-doc-plugins
-codex plugin add write-doc@write-doc
 codex plugin marketplace add nakamori-naoya/collect-and-digest-plugins
 codex plugin add collect-and-digest@collect-and-digest
 codex plugin list
@@ -66,8 +64,6 @@ codex plugin list
 
 ```bash
 CLAUDE_PLUGIN_SCOPE=user
-claude plugin marketplace add nakamori-naoya/write-doc-plugins --scope "$CLAUDE_PLUGIN_SCOPE"
-claude plugin install write-doc@write-doc --scope "$CLAUDE_PLUGIN_SCOPE"
 claude plugin marketplace add nakamori-naoya/collect-and-digest-plugins --scope "$CLAUDE_PLUGIN_SCOPE"
 claude plugin install collect-and-digest@collect-and-digest --scope "$CLAUDE_PLUGIN_SCOPE"
 claude plugin list
@@ -99,19 +95,15 @@ claude plugin update collect-and-digest@collect-and-digest --scope "$CLAUDE_PLUG
 claude plugin list
 ```
 
-更新後はClaude Codeを再起動してください。外部の依存パッケージも使っている場合は、それぞれのREADMEの更新手順を実行してください。
+更新後はClaude Codeを再起動してください。
 
 marketplaceの取得と、インストール済みパッケージの更新は分けて確認します。同じバージョンとして公開された変更は、更新コマンドだけでは反映されない場合があります。「最新」と表示された場合は公開バージョンを確認し、キャッシュ内のファイルを直接編集しないでください。
 
 コマンドは2026-09-06時点のCLIヘルプと、[Codexのmarketplace管理](https://developers.openai.com/plugins/build/plugins)、[Claude Codeの更新仕様](https://code.claude.com/docs/en/plugins-reference#plugin-update)を確認しています。
 
-## インストール済みである必要があるplugin
+## 資料の書き方
 
-このrepository外の依存だけを記載する。
-
-- `write-doc@write-doc`
-
-`digest` と `make-session-digest` は、`write-doc` の公開入口へ、素材、保存先、追加で従う資料を渡して呼ぶ。追加で従う資料は、各入口が持つ文書型のテンプレートと見本（`digest` の `assets/templates/period-digest.md`、`make-session-digest` の `assets/templates/agent-session-digest.md` と、それぞれの `assets/examples/`）で、文書型は指定しない。文章の書き方と図の描き方は、`write-doc` の書くときの規範と図解ガイドに従う。相手の内部機能名へ依存せず、versionは固定しない。
+`digest` と `make-session-digest` は、各入口が持つ文書型のテンプレートと見本（`digest` の `assets/templates/period-digest.md`、`make-session-digest` の `assets/templates/agent-session-digest.md` と、それぞれの `assets/examples/`）に従って、資料を自分で書いて保存する。ほかのpluginに書かせない。
 
 ## 検証
 
@@ -121,7 +113,7 @@ bash scripts/validate.sh
 
 入口が判断の要を外さないかは、`evals/` の下のケースで確かめる。Slack、Notion、Google Docs には eval の中で触れないので、ケースは手元に置いた材料（Slack の書き出し、集めた議事録と Slack の写し、作業場所の中の偽のセッション）だけで動く。collect-slack は写しを原文のまま、戻れるものだけ作るか、digest は時間順の素材を期間の終わりの状態へ並べ直すか、make-session-digest は日次記録を共有されるものとして書くかを見る。collect-notes は上流の MCP が要り、手元の材料では collect-slack と同じ判断しか確かめられないので、ケースを置いていない。
 
-実行は repository の root で、ケースごとに次を動かす。`--scaffold` はケースの `scaffold.sh` を自分の権限で動かすので、この repository のケースにだけ使う。write-doc の skill は隔離環境に入らないので、兄弟 checkout `../write-doc-plugins/` から作業場所へ写す。
+実行は repository の root で、ケースごとに次を動かす。`--scaffold` はケースの `scaffold.sh` を自分の権限で動かすので、この repository のケースにだけ使う。
 
 ```bash
 claude plugin eval . --case <ケース> --runs 1 --ablation none --keep-temp \
