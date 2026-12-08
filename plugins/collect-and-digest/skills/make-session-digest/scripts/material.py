@@ -5,7 +5,7 @@
 
 入力は索引fileと対象日だけである。fileは書かない。出力は標準出力の1 JSON object:
   {"decision": "written", "reason": ..., "artifact": {"material": [...], "target_date": ..., "input_hash": ..., "session_count": N}, "counts": {"items": N}}
-`artifact.material` はセッションごとの records（FIELDS の各key）で、呼び出し元はこれを write-doc へ kind: text の素材として渡す。
+`artifact.material` はセッションごとの records（FIELDS の各key）で、呼び出し元はこれを write-doc へ素材として渡す。
 
 exit 0 = 組み立てた / 2 = 引数・索引の不備、provisional または未完成のセッション、原文の欠落 / 4 = 対象日に完成済みのroot sessionが無い。
 診断は標準出力の JSON `error`。

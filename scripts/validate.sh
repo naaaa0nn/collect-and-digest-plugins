@@ -26,6 +26,12 @@ python3 "$TOOLS/validate-plugin-repository.py" "$ROOT" && pass "package 構造�
 for entry in collect-notes collect-sessions collect-slack digest; do
   [ -f "$ENTRY_DIR/$entry/assets/$entry.config.example.yml" ] && pass "$entry: 設定の記入例がある" || fail "$entry: 設定の記入例"
 done
+# 文書型のテンプレートと見本は、その型を書く入口が持つ（SKILL.md が相対pathで指す先の実在）。
+for pair in digest:period-digest make-session-digest:agent-session-digest; do
+  entry=${pair%%:*} doc_type=${pair##*:}
+  [ -f "$ENTRY_DIR/$entry/assets/templates/$doc_type.md" ] && [ -f "$ENTRY_DIR/$entry/assets/examples/$doc_type.example.md" ] \
+    && pass "$entry: $doc_type のテンプレートと見本がある" || fail "$entry: $doc_type のテンプレートと見本"
+done
 
 # ── 構文 ────────────────────────────────────────────────────────────────
 while IFS= read -r script; do bash -n "$script" || failed=1; done < <(find "$ROOT/scripts" "$ROOT/tests" -type f -name '*.sh' | sort)
@@ -60,16 +66,6 @@ validate_session_digest_material_fixture() {
   # fileを書かない: fixture配下に生成物が増えていない（non-gitは空のまま）。
   [ -z "$(find "$fixture/non-git" -mindepth 1)" ] || status=1
   [ -z "$(find "$fixture" -name 'session-material-*')" ] || status=1
-
-  # 代表入力からwrite-doc v2のtyped materialへ、kind:textとして直接接続できる。
-  jq -n --slurpfile generated "$fixture/generated.json" \
-    --arg output_directory "$fixture/output" \
-    '{material:[{kind:"text",content:($generated[0].artifact.material|tojson)}],
-      document_type:"agent-session-digest",output_directory:$output_directory,
-      name:($generated[0].artifact.target_date+".md")}
-    | select((.material|length==1) and .material[0].kind=="text" and (.material[0].content|fromjson|length==1) and
-        .document_type=="agent-session-digest" and (.output_directory|type=="string") and
-        .name=="2026-09-02.md" and (has("update_target")|not))' >/dev/null || status=1
 
   # 対象日に0件なら exit 4 で止まり、空の最終資料も作らない。
   (cd "$fixture/non-git" && python3 "$script" --day-index "$fixture/day-index.jsonl" --date 2026-09-03) >/dev/null 2>&1

@@ -44,7 +44,7 @@ collectorは要約しない。`digest`は収集元を変更しない。この分
 
 ## インストール
 
-インストールするのは`collect-and-digest@collect-and-digest`です。外部の工程を実行するため、`write-doc@write-doc`も必要です。下のコマンドには、それらも含めています。
+インストールするのは`collect-and-digest@collect-and-digest`です。資料を書く工程を任せるため、`write-doc@write-doc`も必要です。下のコマンドには、それらも含めています。
 
 内部のスキルは同梱されています。個別にインストールせず、公開入口から利用してください。
 
@@ -113,7 +113,7 @@ marketplaceの取得と、インストール済みパッケージの更新は分
 
 - `write-doc@write-doc`
 
-`digest` と `make-session-digest` は、`write-doc` の公開入口へ素材、文書型、保存先を渡して呼ぶ。相手の内部機能名へ依存せず、versionは固定しない。
+`digest` と `make-session-digest` は、`write-doc` の公開入口へ、素材、保存先、追加で従う資料を渡して呼ぶ。追加で従う資料は、各入口が持つ文書型のテンプレートと見本（`digest` の `assets/templates/period-digest.md`、`make-session-digest` の `assets/templates/agent-session-digest.md` と、それぞれの `assets/examples/`）で、文書型は指定しない。文章の書き方と図の描き方は、`write-doc` の書くときの規範と図解ガイドに従う。相手の内部機能名へ依存せず、versionは固定しない。
 
 ## 検証
 
