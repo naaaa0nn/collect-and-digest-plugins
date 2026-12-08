@@ -5,7 +5,7 @@ description: collect-sessionsの非公開索引を使い、対象日に活動し
 
 # make-session-digest
 
-セッションの原文を複製せず、対象日に活動したセッションごとの不透明IDと短い要約を、1本のMarkdownとして保存する。利用者は、その日にどのセッションで何をしたかを、後の仕事に使い回せる粒度で振り返れる。本文の形とfront matterの仕様は、この入口のテンプレート [`assets/templates/agent-session-digest.md`](assets/templates/agent-session-digest.md) が持ち、判断が分かれる所は見本 [`assets/examples/agent-session-digest.example.md`](assets/examples/agent-session-digest.example.md) が見せる。どちらも写す対象ではない。資料はこの入口が、テンプレートの節構成と目印に従って書く。段落は最初の文で要点を言う。
+セッションの原文を複製せず、対象日に活動したセッションごとの不透明IDと短い要約を、1本のMarkdownとして保存する。利用者は、その日にどのセッションで何をしたかを、後の仕事に使い回せる粒度で振り返れる。本文の形とfront matterの仕様は、この入口のテンプレート [`assets/templates/agent-session-digest.md`](assets/templates/agent-session-digest.md) が持ち、判断が分かれる所は見本 [`assets/examples/agent-session-digest.example.md`](assets/examples/agent-session-digest.example.md) が見せる。どちらも写す対象ではない。資料はこの入口が、テンプレートの節構成と目印に従って書く。
 
 ## 入力
 
